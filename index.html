@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="منصة FocusPro لإدارة الوقت والدراسة بتقنية بومودورو مع تتبع المهام والإحصائيات." />
+  <title>FocusPro | منصة التركيز والإنتاجية الذكية</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- الشريط العلوي -->
+  <header class="navbar">
+    <div class="nav-container">
+      <div class="brand">
+        <span class="brand-logo">⏱️</span>
+        <div>
+          <span class="brand-name">FocusPro</span>
+          <span class="brand-badge">نسخة الإنتاجية</span>
+        </div>
+      </div>
+
+      <div class="nav-actions">
+        <button type="button" id="sound-toggle" class="icon-btn" title="صوت التركيز المحيطي">
+          🔇 صوت التركيز
+        </button>
+        <button type="button" id="settings-toggle" class="icon-btn" title="إعدادات المؤقت">
+          ⚙️ الإعدادات
+        </button>
+        <button type="button" id="theme-toggle" class="icon-btn" title="تبديل المظهر">
+          🌙 ليلي
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- المحتوى الرئيسي -->
+  <main class="main-wrapper">
+    <!-- شريط الإحصائيات السريعة -->
+    <section class="stats-grid" aria-label="ملخص الإنجاز">
+      <div class="stat-card">
+        <span class="stat-title">جلسات اليوم</span>
+        <strong class="stat-value" id="stat-sessions">0</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-title">دقائق التركيز</span>
+        <strong class="stat-value" id="stat-minutes">0</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-title">المهام المنجزة</span>
+        <strong class="stat-value" id="stat-tasks">0</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-title">المهمة النشطة</span>
+        <strong class="stat-value active-task-label" id="active-task-display">لم تُحدد مهمة</strong>
+      </div>
+    </section>
+
+    <!-- منطقة العمل: المؤقت + المهام -->
+    <div class="workspace-grid">
+      <!-- بطاقة المؤقت -->
+      <section class="card timer-section">
+        <div class="mode-tabs" role="tablist">
+          <button type="button" class="mode-tab active" data-mode="focus">جلسة تركيز</button>
+          <button type="button" class="mode-tab" data-mode="short">استراحة قصيرة</button>
+          <button type="button" class="mode-tab" data-mode="long">استراحة طويلة</button>
+        </div>
+
+        <div class="ring-wrapper">
+          <svg class="progress-ring" width="240" height="240">
+            <circle class="ring-bg" cx="120" cy="120" r="106" />
+            <circle class="ring-fill" id="ring-fill" cx="120" cy="120" r="106" />
+          </svg>
+          <div class="timer-center">
+            <span id="mode-subtitle" class="mode-subtitle">وقت التركيز العميق</span>
+            <div id="timer-display" class="timer-display">25:00</div>
+            <span id="cycle-indicator" class="cycle-indicator">الدورة 1 من 4</span>
+          </div>
+        </div>
+
+        <div class="timer-controls">
+          <button type="button" id="start-btn" class="btn btn-primary">▶ ابدأ الجلسة</button>
+          <button type="button" id="pause-btn" class="btn btn-secondary" disabled>⏸ إيقاف مؤقت</button>
+          <button type="button" id="reset-btn" class="btn btn-ghost">↺ إعادة</button>
+        </div>
+      </section>
+
+      <!-- بطاقة إدارة المهام -->
+      <section class="card tasks-section">
+        <div class="section-header">
+          <h2>مهام الدراسة والعمل</h2>
+          <div class="filter-group">
+            <button type="button" class="filter-btn active" data-filter="all">الكل</button>
+            <button type="button" class="filter-btn" data-filter="pending">قيد التنفيذ</button>
+            <button type="button" class="filter-btn" data-filter="done">مكتملة</button>
+          </div>
+        </div>
+
+        <form id="task-form" class="task-form">
+          <input type="text" id="task-title" placeholder="اكتب اسم المهمة أو المادة الدراسية..." required />
+          <div class="task-form-row">
+            <select id="task-category" aria-label="التصنيف">
+              <option value="دراسة">📚 دراسة</option>
+              <option value="برمجة">💻 برمجة</option>
+              <option value="عمل">💼 عمل</option>
+              <option value="أخرى">📌 أخرى</option>
+            </select>
+            <input type="number" id="task-est" min="1" max="12" value="1" title="عدد جلسات البومودورو المتوقعة" />
+            <button type="submit" class="btn btn-primary">+ إضافة</button>
+          </div>
+        </form>
+
+        <ul id="task-list" class="task-list"></ul>
+
+        <div class="tasks-footer">
+          <button type="button" id="export-btn" class="btn btn-ghost btn-sm">📥 تصدير تقرير اليوم</button>
+          <button type="button" id="clear-done-btn" class="btn btn-ghost btn-sm">🧹 حذف المكتملة</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- نافذة الإعدادات المنبثقة -->
+  <div id="settings-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="modal-title">إعدادات المؤقت والتفضيلات</h3>
+        <button type="button" id="close-modal" class="close-btn">&times;</button>
+      </div>
+      <form id="settings-form" class="settings-form">
+        <label>
+          مدة التركيز (بالدقائق):
+          <input type="number" id="set-focus" min="1" max="120" value="25" required />
+        </label>
+        <label>
+          الاستراحة القصيرة (بالدقائق):
+          <input type="number" id="set-short" min="1" max="30" value="5" required />
+        </label>
+        <label>
+          الاستراحة الطويلة (بالدقائق):
+          <input type="number" id="set-long" min="5" max="60" value="15" required />
+        </label>
+        <label class="checkbox-row">
+          <input type="checkbox" id="set-autostart" />
+          بدء الاستراحة أو الجلسة التالية تلقائياً
+        </label>
+        <div class="modal-actions">
+          <button type="submit" class="btn btn-primary">حفظ الإعدادات</button>
+          <button type="button" id="reset-stats-btn" class="btn btn-danger">تصفير الإحصائيات</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- إشعار عائم -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <footer class="footer">
+    <p>FocusPro &copy; 2026 — نظام ذكي لتنظيم الوقت ورفع الإنتاجية الدراسية والمهنية</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
